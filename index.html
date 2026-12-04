@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SpesaSmart" />
+  <title>SpesaSmart — Menù, Spesa & Ricette</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2310b981'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2310b981'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-alt: #f0f4f1;
+      --text: #16241c;
+      --text-muted: #5a6e62;
+      --border: #dce5df;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --primary-soft: rgba(16, 185, 129, 0.12);
+      --accent: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 4px 16px rgba(15, 35, 25, 0.06);
+      --radius: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #0f1713;
+      --surface: #17231d;
+      --surface-alt: #1e2e26;
+      --text: #eef5f0;
+      --text-muted: #94a89c;
+      --border: #2a3d33;
+      --primary: #10b981;
+      --primary-dark: #34d399;
+      --primary-soft: rgba(16, 185, 129, 0.16);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+      transition: background 0.2s, color 0.2s;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; color: #fff; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand small { display: block; font-size: 0.74rem; color: var(--text-muted); }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .save-badge {
+      font-size: 0.72rem; font-weight: 600; color: var(--primary-dark);
+      background: var(--primary-soft); padding: 4px 9px; border-radius: 99px;
+      white-space: nowrap;
+    }
+    .icon-btn {
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      border-radius: 10px; padding: 7px 10px; font-size: 0.85rem; cursor: pointer;
+      font-weight: 600; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .icon-btn:hover { border-color: var(--primary); }
+    .container { max-width: 1080px; margin: 18px auto; padding: 0 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      margin: 0 0 14px; font-size: 1.02rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    label.field-label {
+      display: block; font-size: 0.8rem; font-weight: 700;
+      color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    select, input[type="number"], input[type="text"] {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-alt);
+      color: var(--text); font-size: 0.94rem; font-family: inherit;
+    }
+    select:focus, input:focus { outline: none; border-color: var(--primary); }
+    .budget-row { display: flex; align-items: center; gap: 10px; }
+    .budget-row input[type="range"] { flex: 1; accent-color: var(--primary); }
+    .budget-row input[type="number"] { width: 88px; text-align: center; font-weight: 700; }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      padding: 6px 11px; border-radius: 99px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; user-select: none; transition: all 0.15s;
+    }
+    .chip.active {
+      background: var(--primary); border-color: var(--primary); color: #fff;
+    }
+    .chip.warn.active {
+      background: var(--danger); border-color: var(--danger); color: #fff;
+    }
+    .strategy-box {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .strategy-opt {
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 12px;
+      cursor: pointer; background: var(--surface-alt); transition: all 0.15s;
+    }
+    .strategy-opt.active {
+      border-color: var(--primary); background: var(--primary-soft);
+    }
+    .strategy-opt strong { display: block; font-size: 0.88rem; margin-bottom: 2px; }
+    .strategy-opt span { font-size: 0.76rem; color: var(--text-muted); display: block; }
+    .btn-primary {
+      width: 100%; padding: 14px 18px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+      transition: transform 0.1s;
+    }
+    .btn-primary:active { transform: scale(0.99); }
+    .summary-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px;
+    }
+    .stat-box small { color: var(--text-muted); font-size: 0.74rem; display: block; font-weight: 600; }
+    .stat-box strong { font-size: 1.15rem; font-weight: 800; }
+    .stat-ok { color: var(--primary-dark); }
+    .stat-over { color: var(--danger); }
+    .action-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+    }
+    .btn-sec {
+      padding: 9px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 0.84rem;
+      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-sec.highlight {
+      background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark);
+    }
+    .tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 10px 15px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-muted); font-weight: 700;
+      font-size: 0.86rem; cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary); border-color: var(--primary); color: #fff;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .meal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .meal-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 13px; padding: 14px; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 10px; box-shadow: var(--shadow);
+    }
+    .meal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .meal-day {
+      font-size: 0.74rem; font-weight: 800; text-transform: uppercase;
+      color: var(--primary-dark); background: var(--primary-soft);
+      padding: 3px 9px; border-radius: 99px;
+    }
+    .meal-meta { font-size: 0.75rem; color: var(--text-muted); }
+    .meal-title { margin: 4px 0; font-size: 1rem; font-weight: 800; }
+    .meal-ing { font-size: 0.8rem; color: var(--text-muted); }
+    .meal-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .meal-actions button {
+      flex: 1; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text); font-size: 0.8rem;
+      font-weight: 700; cursor: pointer;
+    }
+    .meal-actions button.primary-mini {
+      background: var(--primary); border-color: var(--primary); color: #fff;
+    }
+    .dept-block {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 13px; padding: 14px; margin-bottom: 12px;
+    }
+    .dept-title {
+      margin: 0 0 10px; font-size: 0.9rem; font-weight: 800;
+      color: var(--primary-dark); border-bottom: 1px solid var(--border); padding-bottom: 6px;
+    }
+    .shop-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 4px; border-bottom: 1px dashed var(--border); cursor: pointer;
+    }
+    .shop-item:last-child { border-bottom: none; }
+    .shop-item.checked .shop-name { text-decoration: line-through; opacity: 0.55; }
+    .shop-left { display: flex; align-items: center; gap: 10px; }
+    .shop-left input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
+    .shop-name { font-weight: 600; font-size: 0.9rem; }
+    .shop-sub { font-size: 0.75rem; color: var(--text-muted); display: block; }
+    .shop-price { font-weight: 800; font-size: 0.88rem; white-space: nowrap; }
+    .pantry-tag {
+      font-size: 0.72rem; background: var(--primary-soft); color: var(--primary-dark);
+      padding: 2px 8px; border-radius: 99px; font-weight: 700;
+    }
+    .recipe-full {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 13px; padding: 16px; margin-bottom: 12px;
+    }
+    .recipe-full h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .recipe-full ul { margin: 8px 0; padding-left: 18px; font-size: 0.88rem; }
+    .recipe-full ol { margin: 8px 0 0; padding-left: 18px; font-size: 0.88rem; }
+    .recipe-full li { margin-bottom: 4px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; max-width: 540px; width: 100%; max-height: 85vh;
+      overflow-y: auto; padding: 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+    }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #16241c; color: #fff; padding: 10px 16px; border-radius: 99px;
+      font-size: 0.84rem; font-weight: 700; z-index: 80; opacity: 0;
+      pointer-events: none; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+    @media (max-width: 540px) {
+      .strategy-box { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-logo">🛒</div>
+      <div>
+        <h1>SpesaSmart</h1>
+        <small>Menù, Spesa & Ricette su misura</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="save-badge" id="saveBadge">💾 Salvato</span>
+      <button class="icon-btn" id="themeBtn" title="Cambia tema">🌓</button>
+      <button class="icon-btn" id="resetBtn" title="Azzera dati salvati">🗑️</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div class="card-title">
+        <span>⚙️ Configura la tua Spesa</span>
+        <span id="storeTierBadge" style="font-size:0.76rem;color:var(--primary-dark);font-weight:700;">Fascia: Discount</span>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div>
+          <label class="field-label" for="storeSelect">Supermercato</label>
+          <select id="storeSelect">
+            <option value="eurospin">Eurospin (Discount)</option>
+            <option value="aldi">Aldi (Discount)</option>
+            <option value="lidl" selected>Lidl (Discount / Smart)</option>
+            <option value="rossetto">Supermercati Rossetto (Convenienza)</option>
+            <option value="ali">Alì / Alìper (Superstore)</option>
+            <option value="conad">Conad (Supermercato)</option>
+            <option value="interspar">Interspar / Despar (Iper)</option>
+            <option value="coop">Coop (Supermercato)</option>
+            <option value="esselunga">Esselunga (Superstore)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label">Budget Massimo (€)</label>
+          <div class="budget-row">
+            <input type="range" id="budgetRange" min="15" max="150" step="5" value="50" />
+            <input type="number" id="budgetInput" min="10" max="300" value="50" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:10px;">
+          <div>
+            <label class="field-label" for="peopleSelect">Persone</label>
+            <select id="peopleSelect">
+              <option value="1">1 persona</option>
+              <option value="2" selected>2 persone</option>
+              <option value="3">3 persone</option>
+              <option value="4">4 persone</option>
+              <option value="5">5 persone</option>
+              <option value="6">6 persone</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="mealsSelect">Pasti da pianificare</label>
+            <select id="mealsSelect">
+              <option value="5">5 pasti (es. cene Lun-Ven)</option>
+              <option value="7" selected>7 pasti (1 settimana)</option>
+              <option value="10">10 pasti (pranzo + cena 5gg)</option>
+              <option value="14">14 pasti (settimana completa)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label class="field-label">Strategia Ingredienti</label>
+        <div class="strategy-box">
+          <div class="strategy-opt active" data-strategy="antispreco">
+            <strong>♻️ Anti-spreco (riusa ingredienti)</strong>
+            <span>Abbina piatti con ingredienti freschi in comune per finire le confezioni e risparmiare.</span>
+          </div>
+          <div class="strategy-opt" data-strategy="varieta">
+            <strong>🌈 Massima varietà (non ripetere)</strong>
+            <span>Evita di ripetere le stesse proteine, verdure o cereali tra un giorno e l'altro.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div>
+          <label class="field-label">Stile di Cucina (anche più di uno)</label>
+          <div class="chip-group" id="cuisineChips">
+            <div class="chip active" data-val="italiana">🇮🇹 Italiana</div>
+            <div class="chip active" data-val="asiatica">🥢 Asiatica</div>
+            <div class="chip active" data-val="messicana">🌮 Messicana</div>
+            <div class="chip active" data-val="mediterranea">🫒 Mediterranea</div>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Filtri Rapidi</label>
+          <div class="chip-group" id="dietChips">
+            <div class="chip" data-val="veloce">⚡ Veloci (&lt;20 min)</div>
+            <div class="chip" data-val="vegetariano">🥗 Vegetariano</div>
+            <div class="chip" data-val="senza_latticini">🥛 Senza Latticini</div>
+            <div class="chip" data-val="senza_glutine">🌾 Senza Glutine</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div>
+          <label class="field-label" for="avoidInput">🚫 Cosa evitare? (scrivi o tocca i tag)</label>
+          <input type="text" id="avoidInput" placeholder="Es. funghi, tonno, piccante, cipolla..." />
+          <div class="chip-group" id="avoidTags" style="margin-top:7px;"></div>
+        </div>
+        <div>
+          <label class="field-label" for="pantryInput">🏠 Già in dispensa / frigo (scalati dal totale)</label>
+          <input type="text" id="pantryInput" placeholder="Es. pasta, uova, olio, passata..." />
+          <div class="chip-group" id="pantryTags" style="margin-top:7px;"></div>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="generateBtn">✨ Genera Menù, Lista Spesa e Ricette</button>
+    </div>
+
+    <div id="resultsArea" style="display:none;">
+      <div class="summary-bar" id="summaryBar"></div>
+
+      <div class="action-strip">
+        <button class="btn-sec highlight" id="pdfBtn">📄 Scarica PDF Completo</button>
+        <button class="btn-sec" id="optimizeBtn">🎯 Ottimizza per il Budget</button>
+        <button class="btn-sec" id="whatsappBtn">📲 Copia Lista WhatsApp</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tabMenu">📅 Menù Settimanale</button>
+        <button class="tab-btn" data-tab="tabShop">🛒 Lista Spesa (<span id="shopCount">0</span>)</button>
+        <button class="tab-btn" data-tab="tabRecipes">📖 Ricettario Completo</button>
+        <button class="tab-btn" data-tab="tabPost">🛍️ Post-Spesa (Extra comprati)</button>
+      </div>
+
+      <div class="tab-panel active" id="tabMenu">
+        <div class="meal-grid" id="mealGrid"></div>
+      </div>
+
+      <div class="tab-panel" id="tabShop">
+        <div class="card" style="padding:12px 14px;">
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="extraShopInput" placeholder="Aggiungi articolo extra (es. caffè, detersivo, frutta)..." />
+            <button class="btn-sec highlight" id="addExtraShopBtn" style="white-space:nowrap;">+ Aggiungi</button>
+          </div>
+        </div>
+        <div id="shopContainer"></div>
+      </div>
+
+      <div class="tab-panel" id="tabRecipes">
+        <div id="recipesContainer"></div>
+      </div>
+
+      <div class="tab-panel" id="tabPost">
+        <div class="card">
+          <div class="card-title">🛍️ Hai comprato qualcosa in offerta al supermercato?</div>
+          <p style="margin:0 0 10px;font-size:0.86rem;color:var(--text-muted);">
+            Inserisci gli ingredienti extra che hai preso (o tocca i tag rapidi): ti mostro subito le ricette che li abbinano a ciò che hai già in casa o nel carrello.
+          </p>
+          <input type="text" id="postShopInput" placeholder="Es. salmone, funghi, salsiccia, avocado..." />
+          <div class="chip-group" id="postTags" style="margin-top:8px;"></div>
+        </div>
+        <div class="meal-grid" id="postResultsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="recipeModal">
+    <div class="modal-box" id="modalContent"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORES = {
+      eurospin:  { name: "Eurospin", mult: 0.84, tier: "Discount Convenienza" },
+      aldi:      { name: "Aldi", mult: 0.86, tier: "Discount Convenienza" },
+      lidl:      { name: "Lidl", mult: 0.88, tier: "Discount / Smart" },
+      rossetto:  { name: "Supermercati Rossetto", mult: 0.91, tier: "Convenienza Iper" },
+      ali:       { name: "Alì / Alìper", mult: 0.98, tier: "Superstore" },
+      conad:     { name: "Conad", mult: 1.00, tier: "Supermercato" },
+      interspar: { name: "Interspar / Despar", mult: 1.01, tier: "Ipermercato" },
+      coop:      { name: "Coop", mult: 1.03, tier: "Supermercato" },
+      esselunga: { name: "Esselunga", mult: 1.06, tier: "Superstore" }
+    };
+
+    const INGREDIENTS_DB = {
+      pasta:        { name: "Pasta di semola", dept: "Dispensa & Cereali", packSize: 500, unit: "g", price: 0.95 },
+      riso:         { name: "Riso Basmati / Ribe", dept: "Dispensa & Cereali", packSize: 1000, unit: "g", price: 2.10 },
+      riso_arborio: { name: "Riso per risotti", dept: "Dispensa & Cereali", packSize: 1000, unit: "g", price: 2.30 },
+      couscous:     { name: "Cous cous precotto", dept: "Dispensa & Cereali", packSize: 500, unit: "g", price: 1.65 },
+      tortillas:    { name: "Tortillas di grano (8 pz)", dept: "Dispensa & Cereali", packSize: 8, unit: "pz", price: 1.85 },
+      pane:         { name: "Pane casereccio / bauletto", dept: "Forno & Colazione", packSize: 400, unit: "g", price: 1.40 },
+      passata:      { name: "Passata di pomodoro", dept: "Dispensa & Cereali", packSize: 700, unit: "g", price: 1.15 },
+      pelati:       { name: "Pomodori pelati", dept: "Dispensa & Cereali", packSize: 400, unit: "g", price: 0.95 },
+      tonno:        { name: "Tonno all'olio d'oliva (3x80g)", dept: "Scatolame & Legumi", packSize: 240, unit: "g", price: 3.20 },
+      ceci:         { name: "Ceci lessati in barattolo", dept: "Scatolame & Legumi", packSize: 240, unit: "g", price: 0.85 },
+      fagioli_neri: { name: "Fagioli neri / rossi", dept: "Scatolame & Legumi", packSize: 240, unit: "g", price: 0.95 },
+      lenticchie:   { name: "Lenticchie lessate", dept: "Scatolame & Legumi", packSize: 240, unit: "g", price: 0.90 },
+      mais:         { name: "Mais dolce in scatola", dept: "Scatolame & Legumi", packSize: 150, unit: "g", price: 0.85 },
+      latte_cocco:  { name: "Latte di cocco da cucina", dept: "Etnico & Condimenti", packSize: 400, unit: "ml", price: 1.75 },
+      salsa_soia:   { name: "Salsa di soia", dept: "Etnico & Condimenti", packSize: 250, unit: "ml", price: 1.90 },
+      curry:        { name: "Curry / Spezie miste", dept: "Etnico & Condimenti", packSize: 50, unit: "g", price: 1.30 },
+      olio:         { name: "Olio extravergine d'oliva", dept: "Etnico & Condimenti", packSize: 1000, unit: "ml", price: 7.90 },
+      pesto:        { name: "Pesto alla genovese", dept: "Frigo & Latticini", packSize: 190, unit: "g", price: 1.85 },
+      uova:         { name: "Uova fresche (6 pz)", dept: "Frigo & Latticini", packSize: 6, unit: "pz", price: 1.95 },
+      mozzarella:   { name: "Mozzarella (3x100g)", dept: "Frigo & Latticini", packSize: 300, unit: "g", price: 2.65 },
+      parmigiano:   { name: "Formaggio grattugiato", dept: "Frigo & Latticini", packSize: 100, unit: "g", price: 1.85 },
+      feta:         { name: "Formaggio tipo Feta", dept: "Frigo & Latticini", packSize: 200, unit: "g", price: 2.20 },
+      yogurt_greco: { name: "Yogurt greco bianco", dept: "Frigo & Latticini", packSize: 300, unit: "g", price: 1.75 },
+      pollo:        { name: "Petto di pollo a fette/bocconcini", dept: "Macelleria & Pesce", packSize: 500, unit: "g", price: 4.90 },
+      macinato:     { name: "Macinato misto / manzo", dept: "Macelleria & Pesce", packSize: 400, unit: "g", price: 3.95 },
+      salsiccia:    { name: "Salsiccia fresca", dept: "Macelleria & Pesce", packSize: 400, unit: "g", price: 3.60 },
+      salmone:      { name: "Filetti di salmone", dept: "Macelleria & Pesce", packSize: 250, unit: "g", price: 5.40 },
+      zucchine:     { name: "Zucchine fresche", dept: "Ortofrutta", packSize: 500, unit: "g", price: 1.35 },
+      peperoni:     { name: "Peperoni misti", dept: "Ortofrutta", packSize: 500, unit: "g", price: 1.65 },
+      carote:       { name: "Carote in sacchetto", dept: "Ortofrutta", packSize: 1000, unit: "g", price: 1.15 },
+      cipolla:      { name: "Cipolle dorate / rosse", dept: "Ortofrutta", packSize: 500, unit: "g", price: 0.95 },
+      patate:       { name: "Patate gialle", dept: "Ortofrutta", packSize: 1500, unit: "g", price: 1.85 },
+      pomodorini:   { name: "Pomodorini ciliegino", dept: "Ortofrutta", packSize: 500, unit: "g", price: 1.75 },
+      spinaci:      { name: "Spinaci freschi / surgelati", dept: "Ortofrutta", packSize: 450, unit: "g", price: 1.50 },
+      funghi:       { name: "Funghi champignon", dept: "Ortofrutta", packSize: 300, unit: "g", price: 1.60 },
+      avocado:      { name: "Avocado maturo", dept: "Ortofrutta", packSize: 2, unit: "pz", price: 2.50 },
+      limone:       { name: "Limoni", dept: "Ortofrutta", packSize: 500, unit: "g", price: 1.30 }
+    };
+
+    const RECIPES = [
+      {
+        id: "pasta_tonno_pomodorini",
+        title: "Pasta con Tonno, Pomodorini e Limone",
+        cuisine: "italiana", time: 15,
+        tags: ["veloce", "senza_latticini"],
+        coreKeys: ["pasta", "tonno", "pomodorini"],
+        ingredients: [
+          { key: "pasta", qty: 95 },
+          { key: "tonno", qty: 65 },
+          { key: "pomodorini", qty: 90 },
+          { key: "limone", qty: 25 },
+          { key: "olio", qty: 10 }
+        ],
+        steps: [
+          "Metti a bollire l'acqua salata per la pasta.",
+          "In padella scalda un filo d'olio con i pomodorini tagliati a metà per 5 minuti.",
+          "Aggiungi il tonno sgocciolato e scorza di limone grattugiata.",
+          "Scola la pasta al dente e saltala in padella con un mestolo d'acqua di cottura."
+        ]
+      },
+      {
+        id: "pasta_pesto_zucchine",
+        title: "Trofie o Penne al Pesto e Zucchine Saltate",
+        cuisine: "italiana", time: 18,
+        tags: ["veloce", "vegetariano"],
+        coreKeys: ["pasta", "zucchine", "pesto"],
+        ingredients: [
+          { key: "pasta", qty: 95 },
+          { key: "zucchine", qty: 110 },
+          { key: "pesto", qty: 45 },
+          { key: "parmigiano", qty: 15 },
+          { key: "olio", qty: 8 }
+        ],
+        steps: [
+          "Taglia le zucchine a mezzelune sottili e rosolale in padella con olio per 8 minuti.",
+          "Cuoci la pasta in acqua bollente salata.",
+          "Scola la pasta, uniscila alle zucchine a fuoco spento e manteca con il pesto e il parmigiano."
+        ]
+      },
+      {
+        id: "frittata_zucchine_patate",
+        title: "Frittata Morbida di Patate e Zucchine",
+        cuisine: "italiana", time: 25,
+        tags: ["vegetariano", "senza_glutine"],
+        coreKeys: ["uova", "patate", "zucchine"],
+        ingredients: [
+          { key: "uova", qty: 2.5 },
+          { key: "patate", qty: 140 },
+          { key: "zucchine", qty: 100 },
+          { key: "parmigiano", qty: 15 },
+          { key: "olio", qty: 10 }
+        ],
+        steps: [
+          "Taglia patate e zucchine a cubetti piccoli e cuocile in padella con olio e coperchio per 12 minuti.",
+          "Sbatti le uova con parmigiano, sale e pepe.",
+          "Versa le uova sulle verdure e cuoci 5 minuti per lato aiutandoti con un piatto."
+        ]
+      },
+      {
+        id: "riso_pollo_curry",
+        title: "Bocconcini di Pollo al Curry e Latte di Cocco con Riso",
+        cuisine: "asiatica", time: 25,
+        tags: ["senza_latticini", "senza_glutine"],
+        coreKeys: ["pollo", "riso", "latte_cocco"],
+        ingredients: [
+          { key: "pollo", qty: 140 },
+          { key: "riso", qty: 85 },
+          { key: "latte_cocco", qty: 90 },
+          { key: "cipolla", qty: 40 },
+          { key: "curry", qty: 5 },
+          { key: "olio", qty: 8 }
+        ],
+        steps: [
+          "Lessa il riso Basmati in acqua leggermente salata per 10-12 minuti.",
+          "Soffriggi la cipolla tritata, aggiungi il pollo a bocconcini e rosola bene.",
+          "Spolvera con il curry, versa il latte di cocco e lascia addensare 8 minuti."
+        ]
+      },
+      {
+        id: "riso_saltato_verdure_uova",
+        title: "Riso Saltato alla Cantonese Veloce con Uova e Carote",
+        cuisine: "asiatica", time: 18,
+        tags: ["veloce", "vegetariano", "senza_latticini"],
+        coreKeys: ["riso", "uova", "carote", "salsa_soia"],
+        ingredients: [
+          { key: "riso", qty: 85 },
+          { key: "uova", qty: 1.5 },
+          { key: "carote", qty: 80 },
+          { key: "cipolla", qty: 35 },
+          { key: "salsa_soia", qty: 15 },
+          { key: "olio", qty: 8 }
+        ],
+        steps: [
+          "Cuoci il riso e raffreddalo velocemente sotto acqua fredda.",
+          "Straccia le uova strapazzate in wok/padella e tienile da parte.",
+          "Salta carote a dadini e cipolla, aggiungi riso, uova e salsa di soia a fiamma viva."
+        ]
+      },
+      {
+        id: "tacos_pollo_peperoni",
+        title: "Fajitas / Tacos di Pollo, Peperoni e Mais",
+        cuisine: "messicana", time: 20,
+        tags: ["veloce", "senza_latticini"],
+        coreKeys: ["tortillas", "pollo", "peperoni"],
+        ingredients: [
+          { key: "tortillas", qty: 2 },
+          { key: "pollo", qty: 130 },
+          { key: "peperoni", qty: 100 },
+          { key: "mais", qty: 40 },
+          { key: "cipolla", qty: 35 },
+          { key: "olio", qty: 8 }
+        ],
+        steps: [
+          "Taglia pollo, peperoni e cipolla a listarelle e saltali a fuoco vivace con olio e spezie.",
+          "Unisci il mais negli ultimi 2 minuti.",
+          "Scalda le tortillas 30 secondi in padella e farciscile."
+        ]
+      },
+      {
+        id: "chili_fagioli_feta",
+        title: "Burrito Bowl Messicana con Fagioli Neri, Riso e Mais",
+        cuisine: "messicana", time: 20,
+        tags: ["veloce", "vegetariano", "senza_glutine"],
+        coreKeys: ["fagioli_neri", "riso", "mais"],
+        ingredients: [
+          { key: "fagioli_neri", qty: 110 },
+          { key: "riso", qty: 80 },
+          { key: "mais", qty: 50 },
+          { key: "pomodorini", qty: 70 },
+          { key: "feta", qty: 40 },
+          { key: "olio", qty: 8 }
+        ],
+        steps: [
+          "Cuoci il riso e disponilo come base nelle ciotole.",
+          "Scalda i fagioli neri con un cucchiaio di passata o pomodorini e spezie.",
+          "Completa con mais, pomodorini freschi, feta sbriciolata e un filo d'olio."
+        ]
+      },
+      {
+        id: "couscous_ceci_verdure",
+        title: "Cous Cous Mediterraneo con Ceci, Zucchine e Feta",
+        cuisine: "mediterranea", time: 15,
+        tags: ["veloce", "vegetariano"],
+        coreKeys: ["couscous", "ceci", "zucchine", "feta"],
+        ingredients: [
+          { key: "couscous", qty: 85 },
+          { key: "ceci", qty: 100 },
+          { key: "zucchine", qty: 90 },
+          { key: "feta", qty: 45 },
+          { key: "limone", qty: 20 },
+          { key: "olio", qty: 10 }
+        ],
+        steps: [
+          "Idrata il cous cous con pari peso di acqua bollente salata per 5 minuti e sgranalo.",
+          "Salta zucchine a cubetti e ceci in padella per 6 minuti.",
+          "Unisci tutto con feta a dadini, succo di limone e olio EVO."
+        ]
+      },
+      {
+        id: "pasta_ragu_veloce",
+        title: "Pasta al Ragù Classico Espresso",
+        cuisine: "italiana", time: 25,
+        tags: ["senza_latticini"],
+        coreKeys: ["pasta", "macinato", "passata"],
+        ingredients: [
+          { key: "pasta", qty: 95 },
+          { key: "macinato", qty: 110 },
+          { key: "passata", qty: 140 },
+          { key: "carote", qty: 45 },
+          { key: "cipolla", qty: 35 },
+          { key: "olio", qty: 8 }
+        ],
+        steps: [
+          "Trita carota e cipolla e soffriggile in padella con olio.",
+          "Aggiungi il macinato e sgranalo bene finché rosola.",
+          "Versa la passata di pomodoro, sala e cuoci 15 minuti mentre lessi la pasta."
+        ]
+      },
+      {
+        id: "shakshuka_uova_pomodoro",
+        title: "Uova in Purgatorio / Shakshuka Speziata con Pane",
+        cuisine: "mediterranea", time: 18,
+        tags: ["veloce", "vegetariano", "senza_latticini"],
+        coreKeys: ["uova", "pelati", "peperoni", "pane"],
+        ingredients: [
+          { key: "uova", qty: 2 },
+          { key: "pelati", qty: 140 },
+          { key: "peperoni", qty: 80 },
+          { key: "cipolla", qty: 35 },
+          { key: "pane", qty: 80 },
+          { key: "olio", qty: 8 }
+        ],
+        steps: [
+          "Stufa cipolla e peperoni a listarelle con olio, poi aggiungi i pelati schiacciati.",
+          "Crea degli incavi nel sugo e rompi dentro le uova.",
+          "Copri con coperchio per 5 minuti finché l'albume è rappreso e servi con pane tostato."
+        ]
+      },
+      {
+        id: "salmone_patate_spinaci",
+        title: "Salmone in Padella al Limone con Patate e Spinaci",
+        cuisine: "mediterranea", time: 25,
+        tags: ["senza_latticini", "senza_glutine"],
+        coreKeys: ["salmone", "patate", "spinaci"],
+        ingredients: [
+          { key: "salmone", qty: 125 },
+          { key: "patate", qty: 160 },
+          { key: "spinaci", qty: 100 },
+          { key: "limone", qty: 25 },
+          { key: "olio", qty: 10 }
+        ],
+        steps: [
+          "Taglia le patate a fette sottili e cuocile in padella con olio e rosmarino per 15 minuti.",
+          "Cuoci i filetti di salmone 4 minuti per lato sfumando con succo di limone.",
+          "Appassisci gli spinaci in padella per 3 minuti con un filo d'olio."
+        ]
+      },
+      {
+        id: "risotto_funghi_parmigiano",
+        title: "Risotto Cremoso ai Funghi Champignon",
+        cuisine: "italiana", time: 25,
+        tags: ["vegetariano", "senza_glutine"],
+        coreKeys: ["riso_arborio", "funghi", "parmigiano"],
+        ingredients: [
+          { key: "riso_arborio", qty: 90 },
+          { key: "funghi", qty: 110 },
+          { key: "cipolla", qty: 35 },
+          { key: "parmigiano", qty: 25 },
+          { key: "olio", qty: 10 }
+        ],
+        steps: [
+          "Affetta i funghi e saltali in padella con olio e aglio/cipolla per 6 minuti.",
+          "Tosta il riso in casseruola, sfuma e porta a cottura aggiungendo acqua calda poco alla volta.",
+          "Unisci i funghi a metà cottura e manteca fuori dal fuoco con parmigiano."
+        ]
+      },
+      {
+        id: "pasta_salsiccia_funghi",
+        title: "Pasta Rustica con Salsiccia e Funghi",
+        cuisine: "italiana", time: 22,
+        tags: ["senza_latticini"],
+        coreKeys: ["pasta", "salsiccia", "funghi"],
+        ingredients: [
+          { key: "pasta", qty: 95 },
+          { key: "salsiccia", qty: 100 },
+          { key: "funghi", qty: 90 },
+          { key: "cipolla", qty: 30 },
+          { key: "olio", qty: 6 }
+        ],
+        steps: [
+          "Sgrana la salsiccia privata del budello in padella senza aggiungere grassi.",
+          "Aggiungi i funghi affettati e rosola a fuoco vivo per 8 minuti.",
+          "Scola la pasta al dente e saltala nel condimento."
+        ]
+      },
+      {
+        id: "zuppa_lenticchie_carote",
+        title: "Zuppa Rustica di Lenticchie, Carote e Patate",
+        cuisine: "italiana", time: 22,
+        tags: ["vegetariano", "senza_latticini", "senza_glutine"],
+        coreKeys: ["lenticchie", "carote", "patate"],
+        ingredients: [
+          { key: "lenticchie", qty: 120 },
+          { key: "carote", qty: 80 },
+          { key: "patate", qty: 110 },
+          { key: "passata", qty: 70 },
+          { key: "cipolla", qty: 35 },
+          { key: "olio", qty: 10 }
+        ],
+        steps: [
+          "Prepara un soffritto veloce di cipolla e carote a dadini.",
+          "Aggiungi le patate a cubetti, le lenticchie sciacquate, la passata e copri con acqua.",
+          "Cuoci 15 minuti finché le patate sono tenere e servi con un filo d'olio a crudo."
+        ]
+      },
+      {
+        id: "pollo_soia_verdure",
+        title: "Pollo Saltato alla Salsa di Soia con Zucchine e Carote",
+        cuisine: "asiatica", time: 18,
+        tags: ["veloce", "senza_latticini"],
+        coreKeys: ["pollo", "salsa_soia", "carote", "zucchine"],
+        ingredients: [
+          { key: "pollo", qty: 135 },
+          { key: "carote", qty: 75 },
+          { key: "zucchine", qty: 85 },
+          { key: "salsa_soia", qty: 18 },
+          { key: "riso", qty: 75 },
+          { key: "olio", qty: 8 }
+        ],
+        steps: [
+          "Taglia pollo, carote e zucchine a fiammifero.",
+          "Salta tutto nel wok caldo per 8-10 minuti, sfumando con salsa di soia.",
+          "Servi accompagnato da riso bianco bollito."
+        ]
+      },
+      {
+        id: "quesadilla_avocado_fagioli",
+        title: "Quesadilla Filante con Fagioli, Mozzarella e Avocado",
+        cuisine: "messicana", time: 15,
+        tags: ["veloce", "vegetariano"],
+        coreKeys: ["tortillas", "fagioli_neri", "mozzarella", "avocado"],
+        ingredients: [
+          { key: "tortillas", qty: 2 },
+          { key: "fagioli_neri", qty: 85 },
+          { key: "mozzarella", qty: 75 },
+          { key: "avocado", qty: 0.5 },
+          { key: "mais", qty: 35 }
+        ],
+        steps: [
+          "Farcisci metà tortilla con mozzarella a fettine, fagioli neri e mais.",
+          "Ripiega a mezzaluna e tosta in padella 2 minuti per lato finché il formaggio fila.",
+          "Servi con fettine di avocado fresco e lime/limone."
+        ]
+      },
+      {
+        id: "caprese_tonno_ceci",
+        title: "Insalatona Proteica Mediterranea con Tonno, Ceci e Pomodorini",
+        cuisine: "mediterranea", time: 10,
+        tags: ["veloce", "senza_latticini", "senza_glutine"],
+        coreKeys: ["tonno", "ceci", "pomodorini"],
+        ingredients: [
+          { key: "tonno", qty: 80 },
+          { key: "ceci", qty: 110 },
+          { key: "pomodorini", qty: 110 },
+          { key: "cipolla", qty: 25 },
+          { key: "pane", qty: 70 },
+          { key: "olio", qty: 10 }
+        ],
+        steps: [
+          "Sciacqua i ceci e uniscili in ciotola con pomodorini tagliati, cipolla sottile e tonno.",
+          "Condisci con olio EVO, origano e succo di limone.",
+          "Accompagna con fette di pane tostato."
+        ]
+      },
+      {
+        id: "pasta_alla_checca_mozzarella",
+        title: "Pasta Fresca alla Checca con Pomodorini e Mozzarella",
+        cuisine: "italiana", time: 15,
+        tags: ["veloce", "vegetariano"],
+        coreKeys: ["pasta", "mozzarella", "pomodorini"],
+        ingredients: [
+          { key: "pasta", qty: 95 },
+          { key: "mozzarella", qty: 85 },
+          { key: "pomodorini", qty: 120 },
+          { key: "olio", qty: 10 }
+        ],
+        steps: [
+          "Taglia a dadini pomodorini e mozzarella e condiscili in una ciotola con olio e sale.",
+          "Cuoci la pasta al dente, scolala e versala direttamente nella ciotola mescolando bene."
+        ]
+      }
+    ];
+
+    const QUICK_AVOID = ["funghi", "tonno", "cipolla", "peperoni", "salmone", "salsiccia", "uova", "piccante"];
+    const QUICK_PANTRY = ["pasta", "riso", "uova", "olio", "passata", "tonno", "ceci", "patate", "cipolla", "parmigiano"];
+    const QUICK_POST = ["salmone", "funghi", "salsiccia", "avocado", "pollo", "zucchine", "mozzarella", "ceci"];
+
+    const STORAGE_KEY = "spesasmart_state_v1";
+
+    let state = {
+      theme: "light",
+      store: "lidl",
+      budget: 50,
+      people: 2,
+      meals: 7,
+      strategy: "antispreco",
+      cuisines: ["italiana", "asiatica", "messicana", "mediterranea"],
+      diets: [],
+      avoidText: "",
+      pantryText: "",
+      postShopText: "",
+      menuIds: [],
+      checkedItems: {},
+      extraShopItems: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const badge = document.getElementById("saveBadge");
+        badge.textContent = "💾 Salvato";
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    function parseList(str) {
+      return (str || "")
+        .split(",")
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean);
+    }
+
+    function toggleTokenInInput(inputId, token) {
+      const el = document.getElementById(inputId);
+      const list = parseList(el.value);
+      const idx = list.indexOf(token.toLowerCase());
+      if (idx >= 0) list.splice(idx, 1);
+      else list.push(token.toLowerCase());
+      el.value = list.join(", ");
+      el.dispatchEvent(new Event("input"));
+    }
+
+    function renderQuickTags(containerId, items, activeList, inputId) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = "";
+      items.forEach(item => {
+        const chip = document.createElement("div");
+        const isAct = activeList.some(a => a.includes(item) || item.includes(a));
+        chip.className = "chip" + (containerId === "avoidTags" ? " warn" : "") + (isAct ? " active" : "");
+        chip.textContent = (isAct ? "✓ " : "+ ") + item;
+        chip.onclick = () => toggleTokenInInput(inputId, item);
+        box.appendChild(chip);
+      });
+    }
+
+    function syncUIWithState() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("storeSelect").value = state.store;
+      document.getElementById("budgetRange").value = state.budget;
+      document.getElementById("budgetInput").value = state.budget;
+      document.getElementById("peopleSelect").value = state.people;
+      document.getElementById("mealsSelect").value = state.meals;
+      document.getElementById("avoidInput").value = state.avoidText;
+      document.getElementById("pantryInput").value = state.pantryText;
+      document.getElementById("postShopInput").value = state.postShopText;
+
+      document.getElementById("storeTierBadge").textContent = "Fascia: " + STORES[state.store].tier;
+
+      document.querySelectorAll(".strategy-opt").forEach(el => {
+        el.classList.toggle("active", el.dataset.strategy === state.strategy);
+      });
+
+      document.querySelectorAll("#cuisineChips .chip").forEach(el => {
+        el.classList.toggle("active", state.cuisines.includes(el.dataset.val));
+      });
+
+      document.querySelectorAll("#dietChips .chip").forEach(el => {
+        el.classList.toggle("active", state.diets.includes(el.dataset.val));
+      });
+
+      renderQuickTags("avoidTags", QUICK_AVOID, parseList(state.avoidText), "avoidInput");
+      renderQuickTags("pantryTags", QUICK_PANTRY, parseList(state.pantryText), "pantryInput");
+      renderQuickTags("postTags", QUICK_POST, parseList(state.postShopText), "postShopInput");
+    }
+
+    function matchesAvoid(recipe, avoidTokens) {
+      if (!avoidTokens.length) return false;
+      const haystack = (
+        recipe.title + " " +
+        recipe.ingredients.map(i => i.key + " " + (INGREDIENTS_DB[i.key]?.name || "")).join(" ")
+      ).toLowerCase();
+      return avoidTokens.some(tok => haystack.includes(tok));
+    }
+
+    function getEligibleRecipes() {
+      const avoidTokens = parseList(state.avoidText);
+      let pool = RECIPES.filter(r => {
+        if (state.cuisines.length && !state.cuisines.includes(r.cuisine)) return false;
+        for (const d of state.diets) {
+          if (!r.tags.includes(d)) return false;
+        }
+        if (matchesAvoid(r, avoidTokens)) return false;
+        return true;
+      });
+      if (pool.length < 3) {
+        pool = RECIPES.filter(r => !matchesAvoid(r, avoidTokens));
+      }
+      if (!pool.length) pool = [...RECIPES];
+      return pool;
+    }
+
+    function isInPantry(ingKey, pantryTokens) {
+      if (!pantryTokens.length) return false;
+      const ingName = (INGREDIENTS_DB[ingKey]?.name || ingKey).toLowerCase();
+      return pantryTokens.some(tok => ingKey.includes(tok) || ingName.includes(tok));
+    }
+
+    function generateMenu(optimizeCheaper = false) {
+      const pool = getEligibleRecipes();
+      const pantryTokens = parseList(state.pantryText);
+      const count = parseInt(state.meals, 10) || 7;
+      const selected = [];
+      const usedIngredients = new Set();
+
+      for (let i = 0; i < count; i++) {
+        let best = null;
+        let bestScore = -99999;
+
+        const candidates = [...pool].sort(() => Math.random() - 0.5);
+        for (const r of candidates) {
+          let score = 0;
+          const sameDishCount = selected.filter(s => s.id === r.id).length;
+          score -= sameDishCount * 45;
+
+          const prev = selected[selected.length - 1];
+          if (prev && prev.id === r.id) score -= 80;
+
+          let estCost = 0;
+          r.ingredients.forEach(ing => {
+            const db = INGREDIENTS_DB[ing.key];
+            if (!db) return;
+            if (!isInPantry(ing.key, pantryTokens)) {
+              estCost += (ing.qty / db.packSize) * db.price;
+            } else {
+              score += 12;
+            }
+          });
+
+          if (optimizeCheaper) {
+            score -= estCost * 18;
+          }
+
+          if (state.strategy === "antispreco") {
+            r.ingredients.forEach(ing => {
+              if (usedIngredients.has(ing.key)) score += 9;
+            });
+          } else {
+            const prevKeys = prev ? prev.coreKeys : [];
+            const overlapPrev = r.coreKeys.filter(k => prevKeys.includes(k)).length;
+            score -= overlapPrev * 35;
+
+            const recentKeys = selected.slice(-2).flatMap(m => m.coreKeys);
+            const overlapRecent = r.coreKeys.filter(k => recentKeys.includes(k)).length;
+            score -= overlapRecent * 20;
+          }
+
+          if (score > bestScore) {
+            bestScore = score;
+            best = r;
+          }
+        }
+
+        selected.push(best);
+        best.ingredients.forEach(ing => usedIngredients.add(ing.key));
+      }
+
+      state.menuIds = selected.map(r => r.id);
+      saveState();
+      renderAllResults();
+    }
+
+    function computeShoppingList() {
+      const store = STORES[state.store];
+      const people = parseInt(state.people, 10) || 2;
+      const pantryTokens = parseList(state.pantryText);
+      const totals = {};
+
+      state.menuIds.forEach(id => {
+        const r = RECIPES.find(x => x.id === id);
+        if (!r) return;
+        r.ingredients.forEach(ing => {
+          totals[ing.key] = (totals[ing.key] || 0) + ing.qty * people;
+        });
+      });
+
+      const items = [];
+      let totalCost = 0;
+
+      Object.entries(totals).forEach(([key, neededQty]) => {
+        const db = INGREDIENTS_DB[key];
+        if (!db) return;
+        const packs = Math.max(1, Math.ceil(neededQty / db.packSize));
+        const inHome = isInPantry(key, pantryTokens);
+        const price = inHome ? 0 : +(packs * db.price * store.mult).toFixed(2);
+        totalCost += price;
+
+        items.push({
+          key,
+          name: db.name,
+          dept: db.dept,
+          neededText: `${Math.round(neededQty * 10) / 10} ${db.unit}`,
+          packsText: `${packs} conf. (da ${db.packSize} ${db.unit})`,
+          inHome,
+          price
+        });
+      });
+
+      return { items, totalCost: +totalCost.toFixed(2) };
+    }
+
+    function getMealLabel(index, totalMeals) {
+      const days = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
+      if (totalMeals <= 7) {
+        return days[index % 7];
+      }
+      const day = days[Math.floor(index / 2) % 7];
+      const slot = index % 2 === 0 ? "Pranzo" : "Cena";
+      return `${day} · ${slot}`;
+    }
+
+    function renderAllResults() {
+      const resultsArea = document.getElementById("resultsArea");
+      if (!state.menuIds.length) {
+        resultsArea.style.display = "none";
+        return;
+      }
+      resultsArea.style.display = "block";
+
+      const store = STORES[state.store];
+      const people = parseInt(state.people, 10) || 2;
+      const budget = parseFloat(state.budget) || 50;
+      const { items, totalCost } = computeShoppingList();
+      const diff = +(budget - totalCost).toFixed(2);
+
+      document.getElementById("summaryBar").innerHTML = `
+        <div class="stat-box">
+          <small>Supermercato</small>
+          <strong>${store.name}</strong>
+        </div>
+        <div class="stat-box">
+          <small>Spesa Stimata (${people} pers.)</small>
+          <strong class="${diff >= 0 ? "stat-ok" : "stat-over"}">€ ${totalCost.toFixed(2)}</strong>
+        </div>
+        <div class="stat-box">
+          <small>Margine Budget (€ ${budget})</small>
+          <strong class="${diff >= 0 ? "stat-ok" : "stat-over"}">${diff >= 0 ? "+ € " + diff.toFixed(2) : "- € " + Math.abs(diff).toFixed(2)}</strong>
+        </div>
+        <div class="stat-box">
+          <small>Pasti & Strategia</small>
+          <strong>${state.menuIds.length} pasti · ${state.strategy === "varieta" ? "Varietà" : "Anti-spreco"}</strong>
+        </div>
+      `;
+
+      // Render Menu Grid
+      const mealGrid = document.getElementById("mealGrid");
+      mealGrid.innerHTML = "";
+      state.menuIds.forEach((id, idx) => {
+        const r = RECIPES.find(x => x.id === id);
+        if (!r) return;
+        const ingPreview = r.ingredients.map(i => INGREDIENTS_DB[i.key]?.name.split(" (")[0]).join(", ");
+        const card = document.createElement("div");
+        card.className = "meal-card";
+        card.innerHTML = `
+          <div>
+            <div class="meal-top">
+              <span class="meal-day">${getMealLabel(idx, state.menuIds.length)}</span>
+              <span class="meal-meta">⏱️ ${r.time} min · ${r.cuisine.toUpperCase()}</span>
+            </div>
+            <div class="meal-title">${r.title}</div>
+            <div class="meal-ing">${ingPreview}</div>
+          </div>
+          <div class="meal-actions">
+            <button class="primary-mini" data-open="${idx}">📖 Ricetta</button>
+            <button data-swap="${idx}">↻ Cambia</button>
+          </div>
+        `;
+        mealGrid.appendChild(card);
+      });
+
+      mealGrid.querySelectorAll("[data-open]").forEach(btn => {
+        btn.onclick = () => openRecipeModal(state.menuIds[parseInt(btn.dataset.open, 10)]);
+      });
+      mealGrid.querySelectorAll("[data-swap]").forEach(btn => {
+        btn.onclick = () => swapSingleMeal(parseInt(btn.dataset.swap, 10));
+      });
+
+      // Render Shopping List
+      const toBuyCount = items.filter(i => !i.inHome).length + state.extraShopItems.length;
+      document.getElementById("shopCount").textContent = toBuyCount;
+
+      const byDept = {};
+      items.forEach(item => {
+        if (!byDept[item.dept]) byDept[item.dept] = [];
+        byDept[item.dept].push(item);
+      });
+      if (state.extraShopItems.length) {
+        byDept["Extra Aggiunti da Te"] = state.extraShopItems.map((txt, idx) => ({
+          key: "extra_" + idx,
+          name: txt,
+          dept: "Extra Aggiunti da Te",
+          neededText: "Aggiunto manualmente",
+          packsText: "",
+          inHome: false,
+          price: null,
+          extraIdx: idx
+        }));
+      }
+
+      const shopContainer = document.getElementById("shopContainer");
+      shopContainer.innerHTML = "";
+      Object.entries(byDept).forEach(([dept, list]) => {
+        const block = document.createElement("div");
+        block.className = "dept-block";
+        block.innerHTML = `<div class="dept-title">${dept}</div>`;
+        list.forEach(item => {
+          const checked = !!state.checkedItems[item.key];
+          const row = document.createElement("div");
+          row.className = "shop-item" + (checked ? " checked" : "");
+          row.innerHTML = `
+            <div class="shop-left">
+              <input type="checkbox" ${checked ? "checked" : ""} />
+              <div>
+                <span class="shop-name">${item.name}</span>
+                <span class="shop-sub">${item.neededText}${item.packsText ? " · " + item.packsText : ""}</span>
+              </div>
+            </div>
+            <div>
+              ${item.inHome
+                ? `<span class="pantry-tag">🏠 Già in casa</span>`
+                : item.price !== null
+                  ? `<span class="shop-price">€ ${item.price.toFixed(2)}</span>`
+                  : `<button class="icon-btn" data-del-extra="${item.extraIdx}">✕</button>`}
+            </div>
+          `;
+          row.querySelector("input").onchange = (e) => {
+            state.checkedItems[item.key] = e.target.checked;
+            row.classList.toggle("checked", e.target.checked);
+            saveState();
+          };
+          const delBtn = row.querySelector("[data-del-extra]");
+          if (delBtn) {
+            delBtn.onclick = (e) => {
+              e.stopPropagation();
+              state.extraShopItems.splice(parseInt(delBtn.dataset.delExtra, 10), 1);
+              saveState();
+              renderAllResults();
+            };
+          }
+          block.appendChild(row);
+        });
+        shopContainer.appendChild(block);
+      });
+
+      // Render Full Cookbook
+      const recipesContainer = document.getElementById("recipesContainer");
+      recipesContainer.innerHTML = "";
+      state.menuIds.forEach((id, idx) => {
+        const r = RECIPES.find(x => x.id === id);
+        if (!r) return;
+        const div = document.createElement("div");
+        div.className = "recipe-full";
+        const ingList = r.ingredients.map(i => {
+          const db = INGREDIENTS_DB[i.key];
+          const qty = Math.round(i.qty * people * 10) / 10;
+          return `<li><strong>${db ? db.name.split(" (")[0] : i.key}:</strong> ${qty} ${db ? db.unit : ""}</li>`;
+        }).join("");
+        const stepsList = r.steps.map(s => `<li>${s}</li>`).join("");
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span class="meal-day">${getMealLabel(idx, state.menuIds.length)}</span>
+            <span class="meal-meta">⏱️ ${r.time} min · Dosi per ${people} pers.</span>
+          </div>
+          <h3>${r.title}</h3>
+          <ul>${ingList}</ul>
+          <ol>${stepsList}</ol>
+        `;
+        recipesContainer.appendChild(div);
+      });
+
+      renderPostShopSuggestions();
+    }
+
+    function swapSingleMeal(index) {
+      const pool = getEligibleRecipes();
+      const currentId = state.menuIds[index];
+      const alternatives = pool.filter(r => r.id !== currentId);
+      if (!alternatives.length) return;
+      const pick = alternatives[Math.floor(Math.random() * alternatives.length)];
+      state.menuIds[index] = pick.id;
+      saveState();
+      renderAllResults();
+      showToast("Piatto aggiornato!");
+    }
+
+    function openRecipeModal(recipeId) {
+      const r = RECIPES.find(x => x.id === recipeId);
+      if (!r) return;
+      const people = parseInt(state.people, 10) || 2;
+      const ingList = r.ingredients.map(i => {
+        const db = INGREDIENTS_DB[i.key];
+        const qty = Math.round(i.qty * people * 10) / 10;
+        return `<li><strong>${db ? db.name.split(" (")[0] : i.key}:</strong> ${qty} ${db ? db.unit : ""}</li>`;
+      }).join("");
+      const stepsList = r.steps.map(s => `<li>${s}</li>`).join("");
+
+      const modal = document.getElementById("recipeModal");
+      document.getElementById("modalContent").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+          <span class="meal-day">⏱️ ${r.time} min · ${r.cuisine.toUpperCase()}</span>
+          <button class="icon-btn" id="closeModalBtn">✕ Chiudi</button>
+        </div>
+        <h2 style="margin:0 0 8px;font-size:1.2rem;">${r.title}</h2>
+        <p style="margin:0 0 10px;font-size:0.84rem;color:var(--text-muted);">Ingredienti scalati per <strong>${people} persone</strong>:</p>
+        <ul style="padding-left:18px;font-size:0.9rem;">${ingList}</ul>
+        <h4 style="margin:14px 0 6px;">Preparazione</h4>
+        <ol style="padding-left:18px;font-size:0.9rem;">${stepsList}</ol>
+      `;
+      modal.classList.add("open");
+      document.getElementById("closeModalBtn").onclick = () => modal.classList.remove("open");
+    }
+
+    function renderPostShopSuggestions() {
+      const grid = document.getElementById("postResultsGrid");
+      const extraTokens = parseList(state.postShopText);
+      const pantryTokens = parseList(state.pantryText);
+      const avoidTokens = parseList(state.avoidText);
+
+      if (!extraTokens.length) {
+        grid.innerHTML = `<div style="color:var(--text-muted);font-size:0.86rem;">Scrivi sopra uno o più ingredienti comprati in offerta per vedere le ricette abbinabili.</div>`;
+        return;
+      }
+
+      const scored = RECIPES
+        .filter(r => !matchesAvoid(r, avoidTokens))
+        .map(r => {
+          let matchExtra = 0;
+          let matchPantry = 0;
+          r.ingredients.forEach(ing => {
+            const dbName = (INGREDIENTS_DB[ing.key]?.name || ing.key).toLowerCase();
+            if (extraTokens.some(t => ing.key.includes(t) || dbName.includes(t))) matchExtra += 1;
+            else if (isInPantry(ing.key, pantryTokens)) matchPantry += 1;
+          });
+          return { recipe: r, matchExtra, matchPantry };
+        })
+        .filter(x => x.matchExtra > 0)
+        .sort((a, b) => (b.matchExtra * 10 + b.matchPantry) - (a.matchExtra * 10 + a.matchPantry));
+
+      grid.innerHTML = "";
+      if (!scored.length) {
+        grid.innerHTML = `<div style="color:var(--text-muted);font-size:0.86rem;">Nessuna ricetta trovata con questi ingredienti (controlla anche i filtri "Cosa evitare").</div>`;
+        return;
+      }
+
+      scored.forEach(({ recipe }) => {
+        const card = document.createElement("div");
+        card.className = "meal-card";
+        card.innerHTML = `
+          <div>
+            <div class="meal-top">
+              <span class="meal-day">✨ Abbinamento Post-Spesa</span>
+              <span class="meal-meta">⏱️ ${recipe.time} min</span>
+            </div>
+            <div class="meal-title">${recipe.title}</div>
+            <div class="meal-ing">${recipe.ingredients.map(i => INGREDIENTS_DB[i.key]?.name.split(" (")[0]).join(", ")}</div>
+          </div>
+          <div class="meal-actions">
+            <button class="primary-mini" data-add-menu="${recipe.id}">+ Aggiungi al Menù</button>
+            <button data-view-post="${recipe.id}">📖 Leggi</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll("[data-add-menu]").forEach(btn => {
+        btn.onclick = () => {
+          state.menuIds.push(btn.dataset.addMenu);
+          saveState();
+          renderAllResults();
+          showToast("Ricetta aggiunta al menù e al PDF!");
+        };
+      });
+      grid.querySelectorAll("[data-view-post]").forEach(btn => {
+        btn.onclick = () => openRecipeModal(btn.dataset.viewPost);
+      });
+    }
+
+    function copyWhatsAppList() {
+      const store = STORES[state.store];
+      const { items, totalCost } = computeShoppingList();
+      let lines = [`*🛒 Lista Spesa — ${store.name}* (Stima: € ${totalCost.toFixed(2)})`, ""];
+      const toBuy = items.filter(i => !i.inHome);
+      toBuy.forEach(i => {
+        const mark = state.checkedItems[i.key] ? "✅" : "⬜";
+        lines.push(`${mark} ${i.name} (${i.packsText}) — € ${i.price.toFixed(2)}`);
+      });
+      state.extraShopItems.forEach((txt, idx) => {
+        const mark = state.checkedItems["extra_" + idx] ? "✅" : "⬜";
+        lines.push(`${mark} ${txt}`);
+      });
+      const text = lines.join("\n");
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast("Lista copiata per WhatsApp!"));
+      }
+    }
+
+    function exportFullPDF() {
+      if (!window.jspdf) {
+        window.print();
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      const store = STORES[state.store];
+      const people = parseInt(state.people, 10) || 2;
+      const { items, totalCost } = computeShoppingList();
+
+      let y = 16;
+      const checkPage = (need = 14) => {
+        if (y + need > 282) {
+          doc.addPage();
+          y = 16;
+        }
+      };
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.setTextColor(5, 150, 105);
+      doc.text("SpesaSmart — Piano Settimanale Completo", 14, y);
+      y += 7;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(70, 70, 70);
+      doc.text(`Supermercato: ${store.name} | Budget: € ${state.budget} | Stima: € ${totalCost.toFixed(2)} | Persone: ${people}`, 14, y);
+      y += 9;
+
+      // 1. Menu
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(13);
+      doc.setTextColor(20, 20, 20);
+      doc.text("1. Menu Settimanale", 14, y);
+      y += 6;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      state.menuIds.forEach((id, idx) => {
+        const r = RECIPES.find(x => x.id === id);
+        if (!r) return;
+        checkPage(8);
+        const label = getMealLabel(idx, state.menuIds.length);
+        doc.text(`• ${label}: ${r.title} (${r.time} min)`, 16, y);
+        y += 6;
+      });
+
+      y += 5;
+      checkPage(16);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(13);
+      doc.text("2. Lista della Spesa per Reparto", 14, y);
+      y += 6;
+
+      const byDept = {};
+      items.forEach(i => {
+        if (!byDept[i.dept]) byDept[i.dept] = [];
+        byDept[i.dept].push(i);
+      });
+
+      Object.entries(byDept).forEach(([dept, list]) => {
+        checkPage(12);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10.5);
+        doc.setTextColor(5, 150, 105);
+        doc.text(dept, 15, y);
+        y += 5;
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.5);
+        doc.setTextColor(30, 30, 30);
+        list.forEach(item => {
+          checkPage(6);
+          const status = item.inHome ? "[GIA IN CASA]" : `€ ${item.price.toFixed(2)}`;
+          doc.text(`[ ] ${item.name} (${item.packsText}) — ${status}`, 18, y);
+          y += 5.2;
+        });
+        y += 2;
+      });
+
+      if (state.extraShopItems.length) {
+        checkPage(12);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10.5);
+        doc.setTextColor(5, 150, 105);
+        doc.text("Extra Aggiunti", 15, y);
+        y += 5;
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(30, 30, 30);
+        state.extraShopItems.forEach(txt => {
+          checkPage(6);
+          doc.text(`[ ] ${txt}`, 18, y);
+          y += 5.2;
+        });
+      }
+
+      y += 5;
+      checkPage(16);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(13);
+      doc.setTextColor(20, 20, 20);
+      doc.text("3. Ricettario Completo", 14, y);
+      y += 7;
+
+      state.menuIds.forEach((id, idx) => {
+        const r = RECIPES.find(x => x.id === id);
+        if (!r) return;
+        checkPage(28);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11);
+        doc.setTextColor(5, 150, 105);
+        doc.text(`${getMealLabel(idx, state.menuIds.length)} — ${r.title}`, 14, y);
+        y += 5.5;
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.5);
+        doc.setTextColor(40, 40, 40);
+        const ingLine = "Ingredienti: " + r.ingredients.map(i => {
+          const db = INGREDIENTS_DB[i.key];
+          const qty = Math.round(i.qty * people * 10) / 10;
+          return `${db ? db.name.split(" (")[0] : i.key} (${qty} ${db ? db.unit : ""})`;
+        }).join(", ");
+        const splitIng = doc.splitTextToSize(ingLine, 180);
+        doc.text(splitIng, 16, y);
+        y += splitIng.length * 4.8 + 1;
+
+        r.steps.forEach((step, sIdx) => {
+          const line = `${sIdx + 1}. ${step}`;
+          const wrapped = doc.splitTextToSize(line, 178);
+          checkPage(wrapped.length * 4.8 + 2);
+          doc.text(wrapped, 18, y);
+          y += wrapped.length * 4.8;
+        });
+        y += 4;
+      });
+
+      try {
+        doc.save("SpesaSmart_Piano_Settimanale.pdf");
+        showToast("PDF scaricato!");
+      } catch (err) {
+        const blobUrl = doc.output("bloburl");
+        window.open(blobUrl, "_blank");
+      }
+    }
+
+    // Event bindings
+    loadState();
+    syncUIWithState();
+    if (state.menuIds.length) renderAllResults();
+
+    document.getElementById("themeBtn").onclick = () => {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      syncUIWithState();
+      saveState();
+    };
+
+    document.getElementById("resetBtn").onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state.menuIds = [];
+      state.checkedItems = {};
+      state.extraShopItems = [];
+      state.avoidText = "";
+      state.pantryText = "";
+      state.postShopText = "";
+      syncUIWithState();
+      renderAllResults();
+      showToast("Dati locali azzerati");
+    };
+
+    document.getElementById("storeSelect").onchange = (e) => {
+      state.store = e.target.value;
+      syncUIWithState();
+      saveState();
+      if (state.menuIds.length) renderAllResults();
+    };
+
+    document.getElementById("budgetRange").oninput = (e) => {
+      state.budget = parseInt(e.target.value, 10);
+      document.getElementById("budgetInput").value = state.budget;
+      saveState();
+      if (state.menuIds.length) renderAllResults();
+    };
+
+    document.getElementById("budgetInput").oninput = (e) => {
+      state.budget = Math.max(10, parseInt(e.target.value, 10) || 50);
+      document.getElementById("budgetRange").value = Math.min(150, state.budget);
+      saveState();
+      if (state.menuIds.length) renderAllResults();
+    };
+
+    document.getElementById("peopleSelect").onchange = (e) => {
+      state.people = parseInt(e.target.value, 10);
+      saveState();
+      if (state.menuIds.length) renderAllResults();
+    };
+
+    document.getElementById("mealsSelect").onchange = (e) => {
+      state.meals = parseInt(e.target.value, 10);
+      saveState();
+    };
+
+    document.querySelectorAll(".strategy-opt").forEach(el => {
+      el.onclick = () => {
+        state.strategy = el.dataset.strategy;
+        syncUIWithState();
+        saveState();
+      };
+    });
+
+    document.querySelectorAll("#cuisineChips .chip").forEach(el => {
+      el.onclick = () => {
+        const val = el.dataset.val;
+        const idx = state.cuisines.indexOf(val);
+        if (idx >= 0 && state.cuisines.length > 1) state.cuisines.splice(idx, 1);
+        else if (idx < 0) state.cuisines.push(val);
+        syncUIWithState();
+        saveState();
+      };
+    });
+
+    document.querySelectorAll("#dietChips .chip").forEach(el => {
+      el.onclick = () => {
+        const val = el.dataset.val;
+        const idx = state.diets.indexOf(val);
+        if (idx >= 0) state.diets.splice(idx, 1);
+        else state.diets.push(val);
+        syncUIWithState();
+        saveState();
+      };
+    });
+
+    document.getElementById("avoidInput").oninput = (e) => {
+      state.avoidText = e.target.value;
+      renderQuickTags("avoidTags", QUICK_AVOID, parseList(state.avoidText), "avoidInput");
+      saveState();
+    };
+
+    document.getElementById("pantryInput").oninput = (e) => {
+      state.pantryText = e.target.value;
+      renderQuickTags("pantryTags", QUICK_PANTRY, parseList(state.pantryText), "pantryInput");
+      saveState();
+      if (state.menuIds.length) renderAllResults();
+    };
+
+    document.getElementById("postShopInput").oninput = (e) => {
+      state.postShopText = e.target.value;
+      renderQuickTags("postTags", QUICK_POST, parseList(state.postShopText), "postShopInput");
+      saveState();
+      renderPostShopSuggestions();
+    };
+
+    document.getElementById("generateBtn").onclick = () => {
+      state.checkedItems = {};
+      generateMenu(false);
+      showToast("Menù e lista spesa generati!");
+    };
+
+    document.getElementById("optimizeBtn").onclick = () => {
+      generateMenu(true);
+      showToast("Menù ricalibrato sul budget!");
+    };
+
+    document.getElementById("whatsappBtn").onclick = copyWhatsAppList;
+    document.getElementById("pdfBtn").onclick = exportFullPDF;
+
+    document.getElementById("addExtraShopBtn").onclick = () => {
+      const inp = document.getElementById("extraShopInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      state.extraShopItems.push(val);
+      inp.value = "";
+      saveState();
+      renderAllResults();
+    };
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    document.getElementById("recipeModal").onclick = (e) => {
+      if (e.target.id === "recipeModal") e.target.classList.remove("open");
+    };
+  </script>
+</body>
+</html>
